@@ -129,3 +129,20 @@ StringExtension 2.3.0, автор Antyss77,
 Ліцензії сумісні. Оригінальний текст ліцензії
 бібліотеки та повідомлення про авторські права
 збережено у файлі LICENSES/StringExtension-MIT.txt.
+
+## Завантаження готової програми
+
+Версія v1.0.0 для Windows x64.
+
+[Завантажити програму](https://github.com/itkacenko069-cell/phone-normalizer/releases/tag/v1.0.0)
+
+1. Завантажте PhoneNormalizer-v1.0.0.zip.
+2. Розпакуйте архів.
+3. Запустіть PhoneNormalizer.exe.
+4. Введіть телефонний номер.
+
+Команда test запускає автоматичне тестування.
+Команда exit завершує роботу.
+
+Встановлювати Visual Studio або .NET не потрібно.
+
