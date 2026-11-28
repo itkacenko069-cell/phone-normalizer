@@ -32,7 +32,6 @@ static string? NormalizePhone(string? phone)
 
     phone = phone.Trim();
 
-    // Перевірка допустимих символів
     foreach (char symbol in phone)
     {
         if (!(symbol >= '0' && symbol <= '9') &&
@@ -45,8 +44,11 @@ static string? NormalizePhone(string? phone)
     }
 
     // Використання сторонньої бібліотеки MIT
-    string compact = phone.RemoveCharacters(
+    string? compact = phone.RemoveCharacters(
         new char[] { ' ', '-', '(', ')' });
+
+    if (compact == null)
+        return null;
 
     if (compact.Contains('+') &&
         (!compact.StartsWith("+380") ||
@@ -54,8 +56,11 @@ static string? NormalizePhone(string? phone)
         return null;
 
     // Вилучення цифр зі збереженням порядку
-    string digits = compact.RemoveCharacters(
+    string? digits = compact.RemoveCharacters(
         new char[] { '+' });
+
+    if (digits == null)
+        return null;
 
     if (compact.StartsWith("+380"))
     {
@@ -89,8 +94,26 @@ static string? NormalizePhone(string? phone)
     if (Array.IndexOf(allowedCodes, operatorCode) < 0)
         return null;
 
-    return $"+380 {digits.Substring(1, 2)} " +
-           $"{digits.Substring(3, 3)} " +
-           $"{digits.Substring(6, 2)} " +
-           $"{digits.Substring(8, 2)}";
+    return FormatPhone(digits);
+}
+
+// Функція, згенерована ChatGPT
+static string? FormatPhone(string? phone)
+{
+    if (string.IsNullOrEmpty(phone))
+        return null;
+
+    if (phone.Length != 10 || phone[0] != '0')
+        return null;
+
+    foreach (char c in phone)
+    {
+        if (!char.IsDigit(c))
+            return null;
+    }
+
+    return $"+380 {phone.Substring(1, 2)} " +
+           $"{phone.Substring(3, 3)} " +
+           $"{phone.Substring(6, 2)} " +
+           $"{phone.Substring(8, 2)}";
 }
