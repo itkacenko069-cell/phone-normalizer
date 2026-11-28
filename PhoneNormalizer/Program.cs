@@ -1,4 +1,6 @@
-﻿using System.Text;
+﻿
+using System.Text;
+using StringExtension;
 
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
@@ -18,7 +20,7 @@ while (true)
     string? result = NormalizePhone(phone);
 
     if (result == null)
-        Console.WriteLine("Помилка: неправильний формат номера або код оператора відсутній у дозволеному переліку.");
+        Console.WriteLine("Помилка: неправильний формат номера або код оператора.");
     else
         Console.WriteLine($"Результат: {result}");
 }
@@ -28,27 +30,53 @@ static string? NormalizePhone(string? phone)
     if (string.IsNullOrWhiteSpace(phone))
         return null;
 
-    phone = phone.Trim()
-        .Replace(" ", "")
-        .Replace("-", "")
-        .Replace("(", "")
-        .Replace(")", "");
+    phone = phone.Trim();
 
-    if (phone.StartsWith("00380") && phone.Length == 14)
-        phone = "0" + phone.Substring(5);
-    else if (phone.StartsWith("+380") && phone.Length == 13)
-        phone = "0" + phone.Substring(4);
-    else if (phone.StartsWith("380") && phone.Length == 12)
-        phone = "0" + phone.Substring(3);
-
-    if (phone.Length != 10 || phone[0] != '0')
-        return null;
-
+    // Перевірка допустимих символів
     foreach (char symbol in phone)
     {
-        if (symbol < '0' || symbol > '9')
+        if (!(symbol >= '0' && symbol <= '9') &&
+            symbol != '+' &&
+            symbol != ' ' &&
+            symbol != '-' &&
+            symbol != '(' &&
+            symbol != ')')
             return null;
     }
+
+    // Використання сторонньої бібліотеки MIT
+    string compact = phone.RemoveCharacters(
+        new char[] { ' ', '-', '(', ')' });
+
+    if (compact.Contains('+') &&
+        (!compact.StartsWith("+380") ||
+         compact.LastIndexOf('+') != 0))
+        return null;
+
+    // Вилучення цифр зі збереженням порядку
+    string digits = compact.RemoveCharacters(
+        new char[] { '+' });
+
+    if (compact.StartsWith("+380"))
+    {
+        if (digits.Length != 12)
+            return null;
+
+        digits = "0" + digits.Substring(3);
+    }
+    else if (digits.StartsWith("00380") &&
+             digits.Length == 14)
+    {
+        digits = "0" + digits.Substring(5);
+    }
+    else if (digits.StartsWith("380") &&
+             digits.Length == 12)
+    {
+        digits = "0" + digits.Substring(3);
+    }
+
+    if (digits.Length != 10 || digits[0] != '0')
+        return null;
 
     string[] allowedCodes =
     {
@@ -56,12 +84,13 @@ static string? NormalizePhone(string? phone)
         "93", "95", "96", "97", "98", "99"
     };
 
-    string operatorCode = phone.Substring(1, 2);
+    string operatorCode = digits.Substring(1, 2);
 
     if (Array.IndexOf(allowedCodes, operatorCode) < 0)
         return null;
 
-    return $"+380 {phone.Substring(1, 2)} " +
-           $"{phone.Substring(3, 3)} " +
-           $"{phone.Substring(6, 2)} {phone.Substring(8, 2)}";
+    return $"+380 {digits.Substring(1, 2)} " +
+           $"{digits.Substring(3, 3)} " +
+           $"{digits.Substring(6, 2)} " +
+           $"{digits.Substring(8, 2)}";
 }
