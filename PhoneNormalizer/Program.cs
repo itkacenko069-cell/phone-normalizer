@@ -8,6 +8,29 @@ Console.OutputEncoding = Encoding.UTF8;
 Console.WriteLine("Нормалізатор телефонних номерів");
 Console.WriteLine("Для виходу введіть exit.");
 
+string[] testValues =
+{
+    "",
+    "0",
+    "-1",
+    "067123456",
+    "0671234567",
+    "06712345678",
+    "067123456٧"
+};
+
+Console.WriteLine("\nТестування FormatPhone:");
+
+foreach (string value in testValues)
+{
+    string? actual = FormatPhone(value);
+
+    Console.WriteLine(
+        $"Вхід: '{value}' -> {actual ?? "null"}");
+}
+
+Console.WriteLine();
+
 while (true)
 {
     Console.Write("\nВведіть номер телефону: ");
@@ -97,7 +120,7 @@ static string? NormalizePhone(string? phone)
     return FormatPhone(digits);
 }
 
-// Функція, згенерована ChatGPT
+// Виправлена функція, згенерована ChatGPT
 static string? FormatPhone(string? phone)
 {
     if (string.IsNullOrEmpty(phone))
@@ -108,7 +131,7 @@ static string? FormatPhone(string? phone)
 
     foreach (char c in phone)
     {
-        if (!char.IsDigit(c))
+        if (c < '0' || c > '9')
             return null;
     }
 
