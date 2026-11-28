@@ -5,31 +5,18 @@ using StringExtension;
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
 
-Console.WriteLine("Нормалізатор телефонних номерів");
+const string ErrorMessage =
+    "Помилка: неправильний формат номера або код оператора.";
+
+Console.WriteLine("Нормалізатор телефонних номерів v1.0.0");
+Console.WriteLine("Для тестування введіть test.");
 Console.WriteLine("Для виходу введіть exit.");
 
-string[] testValues =
+if (Array.Exists(args, a => a == "--test"))
 {
-    "",
-    "0",
-    "-1",
-    "067123456",
-    "0671234567",
-    "06712345678",
-    "067123456٧"
-};
-
-Console.WriteLine("\nТестування FormatPhone:");
-
-foreach (string value in testValues)
-{
-    string? actual = FormatPhone(value);
-
-    Console.WriteLine(
-        $"Вхід: '{value}' -> {actual ?? "null"}");
+    Environment.ExitCode = RunTests();
+    return;
 }
-
-Console.WriteLine();
 
 while (true)
 {
@@ -37,15 +24,70 @@ while (true)
     string? phone = Console.ReadLine();
 
     if (phone == null ||
-        phone.Trim().Equals("exit", StringComparison.OrdinalIgnoreCase))
+        phone.Trim().Equals("exit",
+            StringComparison.OrdinalIgnoreCase))
         break;
+
+    if (phone.Trim().Equals("test",
+        StringComparison.OrdinalIgnoreCase))
+    {
+        RunTests();
+        continue;
+    }
 
     string? result = NormalizePhone(phone);
 
-    if (result == null)
-        Console.WriteLine("Помилка: неправильний формат номера або код оператора.");
-    else
-        Console.WriteLine($"Результат: {result}");
+    Console.WriteLine(result == null
+        ? ErrorMessage
+        : $"Результат: {result}");
+}
+
+static int RunTests()
+{
+    const string error =
+        "Помилка: неправильний формат номера або код оператора.";
+
+    (string Input, string Expected)[] tests =
+    {
+        ("+380 67 123 45 67", "+380 67 123 45 67"),
+        ("(067)123-45-67", "+380 67 123 45 67"),
+        ("067123456", error),
+        ("0671234567", "+380 67 123 45 67"),
+        ("", error),
+        ("0", error),
+        ("-1", error),
+        ("06712345678", error),
+        ("06A1234567", error),
+        ("00380671234567", "+380 67 123 45 67")
+    };
+
+    int passed = 0;
+
+    Console.WriteLine("\n=== АВТОМАТИЧНЕ ТЕСТУВАННЯ ===");
+
+    foreach (var test in tests)
+    {
+        string actual = NormalizePhone(test.Input) ?? error;
+        bool success = actual == test.Expected;
+
+        if (success)
+            passed++;
+
+        Console.WriteLine(
+            $"\n[{(success ? "PASS" : "FAIL")}] " +
+            $"Вхід: '{test.Input}'");
+
+        Console.WriteLine($"Очікується: {test.Expected}");
+        Console.WriteLine($"Фактично:   {actual}");
+    }
+
+    Console.WriteLine("\n==============================");
+    Console.WriteLine($"Усього тестів: {tests.Length}");
+    Console.WriteLine($"Пройшло: {passed}");
+    Console.WriteLine($"Не пройшло: {tests.Length - passed}");
+    Console.WriteLine("==============================");
+
+    return tests.Length - passed;
 }
 
 static string? NormalizePhone(string? phone)
@@ -66,7 +108,7 @@ static string? NormalizePhone(string? phone)
             return null;
     }
 
-    // Використання сторонньої бібліотеки MIT
+    // Стороння бібліотека StringExtension (MIT)
     string? compact = phone.RemoveCharacters(
         new char[] { ' ', '-', '(', ')' });
 
@@ -78,7 +120,6 @@ static string? NormalizePhone(string? phone)
          compact.LastIndexOf('+') != 0))
         return null;
 
-    // Вилучення цифр зі збереженням порядку
     string? digits = compact.RemoveCharacters(
         new char[] { '+' });
 
@@ -120,7 +161,7 @@ static string? NormalizePhone(string? phone)
     return FormatPhone(digits);
 }
 
-// Виправлена функція, згенерована ChatGPT
+// Функція ChatGPT, виправлена у ЛР3
 static string? FormatPhone(string? phone)
 {
     if (string.IsNullOrEmpty(phone))
